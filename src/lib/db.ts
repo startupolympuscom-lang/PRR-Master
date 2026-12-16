@@ -76,7 +76,9 @@ async function createRunner(): Promise<Runner> {
   const { PGlite } = await import("@electric-sql/pglite");
   const path = await import("node:path");
   const fs = await import("node:fs");
-  const dir = path.join(process.cwd(), ".data", "pglite");
+  // Serverless hosts (Vercel) only allow writes in /tmp: the demo data there is ephemeral.
+  const base = process.env.VERCEL ? "/tmp" : path.join(process.cwd(), ".data");
+  const dir = path.join(base, "pglite");
   fs.mkdirSync(dir, { recursive: true });
   const db = new PGlite(dir);
   await db.waitReady;

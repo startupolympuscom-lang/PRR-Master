@@ -256,14 +256,36 @@ function ClientMarquee({ logos }: { logos: { name: string; src: string }[] }) {
       </div></div>
     );
   }
-  const row = [...logos, ...logos, ...logos].slice(0, Math.max(logos.length * 2, 12));
+  // A handful of references read better as a still grid than as a looping strip.
+  if (logos.length < 6) {
+    return (
+      <div className="mx-auto mt-14 max-w-[1360px] px-6 md:px-10">
+        <div
+          className="grid grid-cols-2 gap-px bg-ink/10 ring-1 ring-ink/10 md:grid-cols-[repeat(var(--cols),minmax(0,1fr))]"
+          style={{ "--cols": Math.min(logos.length + 1, 4) } as React.CSSProperties}
+        >
+          {logos.map((l) => (
+            <div key={l.src} className="group flex h-44 items-center justify-center bg-paper p-8" title={l.name}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={l.src} alt={l.name} className="max-h-24 max-w-[70%] object-contain opacity-80 mix-blend-multiply grayscale transition group-hover:opacity-100 group-hover:grayscale-0" />
+            </div>
+          ))}
+          <a href="#contact" className="group flex h-44 flex-col items-start justify-end bg-ink p-6 text-paper transition hover:bg-sun hover:text-ink">
+            <span className="eyebrow text-sun group-hover:text-ink">Entreprises</span>
+            <span className="mt-2 text-lg font-semibold leading-snug">Flotte, LLD ou chauffeur pour vos équipes — parlons-en.</span>
+          </a>
+        </div>
+      </div>
+    );
+  }
+  const row = [...logos, ...logos].slice(0, Math.max(logos.length, 12));
   return (
     <div className="relative mt-14 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
       <div className="flex w-max items-center [animation:marquee_40s_linear_infinite] hover:[animation-play-state:paused]">
         {[...row, ...row].map((l, i) => (
           <div key={i} className="flex h-28 w-56 shrink-0 items-center justify-center px-8" title={l.name}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={l.src} alt={l.name} className="max-h-14 max-w-full object-contain opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0" />
+            <img src={l.src} alt={l.name} className="max-h-14 max-w-full object-contain opacity-60 mix-blend-multiply grayscale transition hover:opacity-100 hover:grayscale-0" />
           </div>
         ))}
       </div>
