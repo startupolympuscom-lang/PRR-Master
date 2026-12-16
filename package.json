@@ -1,0 +1,32 @@
+{
+  "name": "prestige-rent-road",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource-variable/noto-kufi-arabic": "^5.3.1",
+    "@neondatabase/serverless": "^1.2.2",
+    "lucide-react": "^1.93.0",
+    "next": "^15.5.31",
+    "react": "^19.1.10",
+    "react-dom": "^19.1.10",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,307 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0b0b0c;
+  --color-ink-2: #141416;
+  --color-ink-3: #1d1d20;
+  --color-line: #2a2a2e;
+  --color-paper: #f3f1ec;
+  --color-paper-2: #e9e6df;
+  --color-bone: #fbfaf7;
+  --color-mute: #8a877f;
+  --color-sun: #ffc914;
+  --color-sun-2: #f5b800;
+  --color-ok: #1f8a4c;
+  --color-bad: #c43c2c;
+
+  --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Variable", "Inter Tight Variable", sans-serif;
+  --font-arabic: "Noto Kufi Arabic Variable", sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+  [dir="rtl"],
+  .ar {
+    font-family: var(--font-arabic);
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+}
+
+@layer components {
+  /* Extended display type — echoes the wide letterforms of the logo */
+  .display {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 0.92;
+    text-transform: uppercase;
+  }
+  .display-soft {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .eyebrow {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 600;
+    font-size: 0.68rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The brand divider: line — yellow bar — line */
+  .rule {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .rule::before,
+  .rule::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: currentColor;
+    opacity: 0.25;
+  }
+  .rule > i {
+    display: block;
+    width: 3rem;
+    height: 3px;
+    background: var(--color-sun);
+  }
+
+  /* Lane marking used as a vertical / horizontal motif */
+  .lane {
+    background-image: linear-gradient(90deg, var(--color-sun) 0 60%, transparent 60% 100%);
+    background-size: 28px 2px;
+    background-repeat: repeat-x;
+    height: 2px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    height: 3rem;
+    padding: 0 1.4rem;
+    font-family: var(--font-display);
+    font-stretch: 118%;
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: all 0.25s var(--ease-out-expo);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-sun {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+  .btn-sun:hover:not(:disabled) {
+    background: #ffd84d;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 30px -10px rgb(255 201 20 / 0.6);
+  }
+  .btn-ink {
+    background: var(--color-ink);
+    color: white;
+  }
+  .btn-ink:hover:not(:disabled) {
+    background: #000;
+    transform: translateY(-1px);
+  }
+  .btn-ghost {
+    border: 1px solid currentColor;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: currentColor;
+  }
+  .btn-ghost:hover:not(:disabled) > * {
+    filter: invert(1);
+  }
+  .btn-sm {
+    height: 2.25rem;
+    padding: 0 0.9rem;
+    font-size: 0.68rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .field > span:first-child {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+  .input {
+    height: 3rem;
+    width: 100%;
+    padding: 0 0.95rem;
+    background: white;
+    border: 1px solid #d9d5cc;
+    color: var(--color-ink);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    border-radius: 0;
+  }
+  textarea.input {
+    height: auto;
+    padding: 0.8rem 0.95rem;
+    min-height: 6rem;
+  }
+  .input:focus {
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px rgb(255 201 20 / 0.45);
+  }
+  .input-dark {
+    background: var(--color-ink-2);
+    border-color: var(--color-line);
+    color: white;
+  }
+  .input-dark:focus {
+    border-color: var(--color-sun);
+    box-shadow: 0 0 0 3px rgb(255 201 20 / 0.2);
+  }
+  select.input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238a877f' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.95rem center;
+    padding-right: 2.4rem;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid #e3dfd6;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 1.5rem;
+    padding: 0 0.55rem;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .halftone {
+    background-image: radial-gradient(circle, rgb(255 201 20 / 0.9) 1.2px, transparent 1.4px);
+    background-size: 10px 10px;
+  }
+
+  .reveal {
+    animation: reveal 0.9s var(--ease-out-expo) both;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes drive {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: -56px;
+  }
+}
+
+/* Print: contract and invoice pages */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  body {
+    background: white !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-page {
+    box-shadow: none !important;
+    margin: 0 !important;
+    border: none !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 0 !important;
+    overflow: hidden;
+    break-after: page;
+  }
+  .print-reset {
+    transform: none !important;
+    height: auto !important;
+    width: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: white !important;
+    display: block !important;
+    max-width: none !important;
+  }
+  .print-page:last-child {
+    break-after: auto;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
