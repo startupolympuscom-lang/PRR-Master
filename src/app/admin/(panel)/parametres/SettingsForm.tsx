@@ -82,6 +82,12 @@ export function SettingsForm({
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel title="Société">
           <Fields s={s} fields={COMPANY} />
+          {scope === "all" && (
+            <label className="field mt-4">
+              <span>Horaires d&apos;ouverture (une ligne par créneau)</span>
+              <textarea name="hours" defaultValue={s.hours} className="input min-h-20" />
+            </label>
+          )}
         </Panel>
         <Panel title="Identifiants légaux (mentions obligatoires)">
           <Fields s={s} fields={LEGAL} />

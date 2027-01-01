@@ -36,7 +36,7 @@ export default async function CarPage({ params }: { params: Promise<{ id: string
   const offers: { f: Formula; price: number; unit: string; extra?: string }[] = [];
   if (car.allow_lcd && car.price_day > 0)
     offers.push({ f: "lcd", price: car.price_day, unit: "/ jour", extra: car.price_week > 0 ? `${num(car.price_week)} MAD la semaine` : undefined });
-  if (car.allow_lld && car.price_month > 0) offers.push({ f: "lld", price: car.price_month, unit: "/ mois", extra: "Loyer fixe, de 1 à 36 mois" });
+  if (car.allow_lld && car.price_month > 0) offers.push({ f: "lld", price: car.price_month, unit: "/ mois", extra: "Loyer fixe, de 3 à 36 mois" });
   if (car.allow_chauffeur) offers.push({ f: "chauffeur", price: chauffeurDayPrice(car, s.chauffeur_day_fee), unit: "/ jour", extra: "Chauffeur et carburant selon devis" });
 
   const wa = agencyWaLink(s, `Bonjour Prestige Rent Road, je suis intéressé(e) par la ${name}. Est-elle disponible du … au … ?`);
@@ -58,22 +58,22 @@ export default async function CarPage({ params }: { params: Promise<{ id: string
   };
 
   const bookingBox = (
-    <div className="sticky top-28 space-y-3">
+    <div className="sticky top-32 space-y-3">
       {offers.map((o) => (
         <Link
           key={o.f}
           href={`/reserver?formule=${o.f}&vehicule=${car.id}`}
-          className="group flex items-center justify-between gap-4 bg-bone p-5 ring-1 ring-ink/10 transition hover:bg-ink hover:text-paper"
+          className="group flex items-center justify-between gap-4 bg-white p-5 ring-1 ring-ink/15 hover:ring-ink"
         >
           <div>
-            <p className="eyebrow text-mute group-hover:text-sun">{FORMULAS[o.f].short}</p>
+            <p className="label text-ink/55">{FORMULAS[o.f].short}</p>
             <p className="num mt-2">
               <span className="display-soft text-3xl">{num(o.price)}</span>
               <span className="ml-1 text-xs font-semibold text-mute">MAD {o.unit}</span>
             </p>
             {o.extra && <p className="mt-1 text-xs text-mute">{o.extra}</p>}
           </div>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center bg-sun text-ink">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-ink text-paper group-hover:bg-sun group-hover:text-ink">
             <ArrowRight size={18} />
           </span>
         </Link>
@@ -81,7 +81,7 @@ export default async function CarPage({ params }: { params: Promise<{ id: string
       {car.status !== "available" && (
         <p className="bg-bad/10 px-4 py-3 text-sm text-bad">Ce véhicule est momentanément en entretien. Contactez-nous pour une alternative.</p>
       )}
-      <a href={wa} target="_blank" rel="noreferrer" className="btn w-full bg-[#25D366] text-ink hover:bg-[#1fbe5a]">
+      <a href={wa} target="_blank" rel="noreferrer" className="btn w-full bg-[#25D366] text-ink ring-1 ring-ink hover:bg-[#1fbe5a]">
         <WhatsAppIcon /> Demander sur WhatsApp
       </a>
       <p className="px-1 text-xs leading-relaxed text-mute">Prix TTC. Aucun paiement en ligne : vous réglez à la livraison (espèces ou carte) ou par virement.</p>
@@ -91,25 +91,25 @@ export default async function CarPage({ params }: { params: Promise<{ id: string
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <section className="bg-ink pt-32 pb-12 text-paper md:pt-36">
-        <div className="mx-auto max-w-[1360px] px-6 md:px-10">
-          <Link href="/flotte" className="eyebrow inline-flex items-center gap-2 text-paper/50 hover:text-sun">
-            <ArrowLeft size={14} /> La flotte
+      <section className="border-b border-ink/12">
+        <div className="mx-auto max-w-[1280px] px-6 pt-8 pb-8 md:px-10 md:pt-10">
+          <Link href="/flotte" className="inline-flex items-center gap-1.5 text-sm text-ink/60 hover:text-ink">
+            <ArrowLeft size={14} /> Toutes les voitures
           </Link>
-          <p className="eyebrow mt-10 text-sun">
-            {car.category} · {car.year}
-          </p>
-          <h1 className="display mt-4 text-5xl md:text-7xl">
-            {car.brand} <span className="text-paper/45">{car.model}</span>
-            <span className="text-sun">.</span>
+          <h1 className="display mt-6 text-[2.5rem] md:text-[3.6rem]">
+            {car.brand} {car.model}
           </h1>
-          <div className="mt-6">
-            <CarSpecs car={car} dark />
+          <p className="mt-2 text-ink/55">
+            {car.category} · {car.year}
+            {car.color ? ` · ${car.color}` : ""}
+          </p>
+          <div className="mt-5">
+            <CarSpecs car={car} />
           </div>
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-[1360px] gap-10 px-6 py-12 md:px-10 lg:grid-cols-12">
+      <section className="mx-auto grid max-w-[1280px] gap-10 px-6 py-10 md:px-10 lg:grid-cols-12">
         <div className="lg:col-span-7 xl:col-span-8">
           <Gallery photos={photos} body={car.body} alt={name} />
         </div>
@@ -122,7 +122,7 @@ export default async function CarPage({ params }: { params: Promise<{ id: string
         <div className="lg:col-span-7 xl:col-span-8">
           <div className="grid gap-10 md:grid-cols-2 lg:mt-2">
             <div>
-              <h2 className="eyebrow text-mute">Le véhicule</h2>
+              <h2 className="label text-ink/55">Le véhicule</h2>
               <p className="mt-4 leading-relaxed text-ink/75">
                 {car.description ||
                   `${name} ${car.year}, boîte ${car.transmission.toLowerCase()}, ${car.fuel.toLowerCase()}. ${car.seats} places, ${car.doors} portes, ${car.luggage} bagages.`}
@@ -144,7 +144,7 @@ export default async function CarPage({ params }: { params: Promise<{ id: string
               </dl>
             </div>
             <div>
-              <h2 className="eyebrow text-mute">Inclus</h2>
+              <h2 className="label text-ink/55">Inclus</h2>
               <ul className="mt-4 space-y-3 text-ink/80">
                 {[
                   [ShieldCheck, "Assurance responsabilité civile incluse"],
@@ -156,7 +156,7 @@ export default async function CarPage({ params }: { params: Promise<{ id: string
                   const I = Icon as typeof Check;
                   return (
                     <li key={k} className="flex gap-3">
-                      <I size={18} className="mt-0.5 shrink-0 text-sun-2" /> {t as string}
+                      <I size={18} className="mt-0.5 shrink-0 text-ink/45" /> {t as string}
                     </li>
                   );
                 })}
@@ -172,11 +172,11 @@ export default async function CarPage({ params }: { params: Promise<{ id: string
 
       {similar.length > 0 && (
         <section className="border-t border-ink/10 bg-paper">
-          <div className="mx-auto max-w-[1360px] px-6 py-20 md:px-10">
+          <div className="mx-auto max-w-[1280px] px-6 py-16 md:px-10">
             <h2 className="display text-3xl md:text-5xl">
-              Dans la même gamme<span className="text-sun">.</span>
+              Dans la même gamme
             </h2>
-            <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
               {similar.map((c) => (
                 <CarCard key={c.id} car={c} chauffeurFee={s.chauffeur_day_fee} />
               ))}

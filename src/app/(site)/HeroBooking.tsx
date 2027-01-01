@@ -37,56 +37,63 @@ export function HeroBooking() {
     router.push(`/reserver?${q}`);
   }
 
+  const field = "flex flex-col gap-1 border-ink/15 px-4 py-3";
+  const control = "bg-transparent text-[15px] outline-none";
   return (
-    <div className="bg-ink-2/90 ring-1 ring-white/8 backdrop-blur-xl">
-      <div className="grid grid-cols-3">
+    <div className="bg-white ring-1 ring-ink/15">
+      <div role="tablist" className="grid grid-cols-3 border-b border-ink/15">
         {(Object.keys(FORMULAS) as Formula[]).map((f) => (
           <button
             key={f}
+            role="tab"
+            aria-selected={formula === f}
             onClick={() => setFormula(f)}
             className={cx(
-              "relative px-4 py-4 text-left transition md:px-6 md:py-5",
-              formula === f ? "bg-sun text-ink" : "text-paper/60 hover:bg-white/5 hover:text-paper",
+              "-mb-px border-b-2 px-3 py-3.5 text-left text-[15px] transition md:px-4",
+              formula === f ? "border-ink font-semibold text-ink" : "border-transparent text-ink/55 hover:text-ink",
             )}
           >
-            <span className="eyebrow block opacity-70">{FORMULAS[f].code}</span>
-            <span className="display-soft mt-1 block text-sm md:text-base">{FORMULAS[f].short}</span>
+            {FORMULAS[f].short}
           </button>
         ))}
       </div>
-      <div className="grid gap-px bg-white/6 md:grid-cols-[1.2fr_1fr_1fr_auto]">
-        <label className="field bg-ink-2 px-5 py-4">
-          <span>Lieu de livraison</span>
-          <select value={place} onChange={(e) => setPlace(e.target.value)} className="bg-transparent text-paper outline-none">
+      <div className="grid md:grid-cols-2 md:divide-x md:divide-ink/15">
+        <label className={cx(field, "border-b md:col-span-2")}>
+          <span className="label text-ink/50">Remise des clés</span>
+          <select value={place} onChange={(e) => setPlace(e.target.value)} className={control}>
             {LOCATIONS.map((l) => (
-              <option key={l} className="text-ink">{l}</option>
+              <option key={l}>{l}</option>
             ))}
           </select>
         </label>
-        <label className="field bg-ink-2 px-5 py-4">
-          <span>{formula === "lld" ? "Début du contrat" : "Départ"}</span>
-          <input type="datetime-local" suppressHydrationWarning value={start} onChange={(e) => setStart(e.target.value)} className="bg-transparent text-paper outline-none [color-scheme:dark]" />
+        <label className={cx(field, "border-b md:border-b-0")}>
+          <span className="label text-ink/50">{formula === "lld" ? "Début du contrat" : "Départ"}</span>
+          <input type="datetime-local" suppressHydrationWarning value={start} onChange={(e) => setStart(e.target.value)} className={control} />
         </label>
         {formula === "lld" ? (
-          <label className="field bg-ink-2 px-5 py-4">
-            <span>Durée</span>
-            <select value={months} onChange={(e) => setMonths(Number(e.target.value))} className="bg-transparent text-paper outline-none">
+          <label className={field}>
+            <span className="label text-ink/50">Durée</span>
+            <select value={months} onChange={(e) => setMonths(Number(e.target.value))} className={control}>
               {[3, 6, 12, 18, 24, 36].map((m) => (
-                <option key={m} value={m} className="text-ink">{m} mois</option>
+                <option key={m} value={m}>
+                  {m} mois
+                </option>
               ))}
             </select>
           </label>
         ) : (
-          <label className="field bg-ink-2 px-5 py-4">
-            <span>Retour</span>
-            <input type="datetime-local" suppressHydrationWarning value={end} onChange={(e) => setEnd(e.target.value)} className="bg-transparent text-paper outline-none [color-scheme:dark]" />
+          <label className={field}>
+            <span className="label text-ink/50">Retour</span>
+            <input type="datetime-local" suppressHydrationWarning value={end} onChange={(e) => setEnd(e.target.value)} className={control} />
           </label>
         )}
-        <button onClick={go} className="btn btn-sun h-auto min-h-16 px-8">
-          Voir les voitures <ArrowRight size={16} />
+      </div>
+      <div className="flex flex-col gap-3 border-t border-ink/15 p-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="px-1 text-sm text-ink/55">{FORMULAS[formula].line}</p>
+        <button onClick={go} className="btn btn-sun shrink-0 ring-1 ring-ink">
+          Voir les voitures disponibles <ArrowRight size={16} />
         </button>
       </div>
-      <p className="px-5 py-3 text-xs text-paper/45 md:px-6">{FORMULAS[formula].line}</p>
     </div>
   );
 }

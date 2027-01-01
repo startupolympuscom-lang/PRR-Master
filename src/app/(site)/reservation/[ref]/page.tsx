@@ -19,36 +19,36 @@ export default async function Confirmation({ params, searchParams }: { params: P
   const { booking: b, car } = r;
   return (
     <>
-      <section className="relative overflow-hidden bg-ink pt-36 pb-20 text-paper">
-        <div className="mx-auto max-w-[1100px] px-6 md:px-10">
-          <span className="flex h-14 w-14 items-center justify-center bg-sun text-ink">
-            <Check size={28} />
-          </span>
-          <p className="eyebrow mt-10 text-sun">Demande {b.ref}</p>
-          <h1 className="display mt-5 text-4xl md:text-7xl">
-            Contrat signé<span className="text-sun">.</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-lg text-paper/60">
+      <section className="border-b border-ink/12">
+        <div className="mx-auto max-w-[1100px] px-6 pt-10 pb-14 md:px-10 md:pt-14">
+          <p className="label flex items-center gap-2 text-ok">
+            <Check size={16} /> Demande {b.ref} envoyée
+          </p>
+          <h1 className="display mt-4 text-[2.4rem] md:text-[3.4rem]">Merci, votre contrat est signé</h1>
+          <p dir="rtl" className="mt-1 text-left text-xl text-ink/40">
+            شكرا، تم توقيع العقد
+          </p>
+          <p className="mt-6 max-w-xl text-lg text-ink/70">
             Merci {r.client?.first_name}. Votre demande et votre contrat signé sont transmis à l&apos;agence, et une copie part à votre adresse e-mail.
             Nous vous confirmons la disponibilité et organisons la remise des clés.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <Link href={`/contrat/${b.ref}?t=${t}`} className="btn btn-sun">
+            <Link href={`/contrat/${b.ref}?t=${t}`} className="btn btn-ink">
               <FileText size={16} /> Voir & imprimer le contrat
             </Link>
             <a
               href={agencyWaLink(s, `Bonjour, je viens de signer le contrat ${b.ref} (${car?.brand ?? ""} ${car?.model ?? ""}).`)}
               target="_blank"
               rel="noreferrer"
-              className="btn bg-[#25D366] text-ink hover:bg-[#1fbe5a]"
+              className="btn bg-[#25D366] text-ink ring-1 ring-ink hover:bg-[#1fbe5a]"
             >
               <WhatsAppIcon size={16} /> WhatsApp
             </a>
-            <a href={`tel:${s.phone.replace(/\s/g, "")}`} className="btn btn-ghost text-paper">
+            <a href={`tel:${s.phone.replace(/\s/g, "")}`} className="btn ring-1 ring-ink/25 hover:bg-ink/5">
               <Phone size={16} /> <span>{s.phone}</span>
             </a>
           </div>
-          <p className="mt-6 text-xs text-paper/40">Conservez ce lien : il donne accès à votre contrat à tout moment.</p>
+          <p className="mt-6 text-xs text-ink/50">Conservez ce lien : il donne accès à votre contrat à tout moment.</p>
         </div>
       </section>
       <section className="mx-auto grid max-w-[1100px] gap-10 px-6 py-16 md:grid-cols-2 md:px-10">

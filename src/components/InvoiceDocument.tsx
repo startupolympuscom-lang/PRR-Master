@@ -14,7 +14,7 @@ export function InvoiceDocument({ s, inv }: { s: CompanySettings; inv: Invoice &
     s.ice && `ICE ${s.ice}`,
   ].filter(Boolean);
   return (
-    <article className="print-page relative mx-auto flex min-h-[297mm] w-[210mm] flex-col overflow-hidden bg-white text-ink shadow-[0_30px_80px_-30px_rgba(0,0,0,.35)]">
+    <article className="doc print-page relative mx-auto flex min-h-[297mm] w-[210mm] flex-col overflow-hidden bg-white text-ink shadow-[0_30px_80px_-30px_rgba(0,0,0,.35)]">
       <div className="h-2 bg-ink" />
       <div className="h-[3px] w-40 bg-[#ffc914]" />
       <div className="flex-1 px-[16mm] pt-[12mm]">

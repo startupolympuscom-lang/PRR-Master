@@ -35,6 +35,7 @@ export const DEFAULT_SETTINGS: CompanySettings = {
   emails_enabled: true,
   hero_photo_id: "",
   hero_video_url: "",
+  hours: "Lun – Sam : 8h30 – 20h\nDimanche : sur rendez-vous",
 };
 
 export const FORMULAS = {
@@ -48,7 +49,7 @@ export const FORMULAS = {
     code: "LLD",
     title: "Location longue durée",
     short: "Longue durée",
-    line: "De 1 à 36 mois. Un loyer mensuel fixe, facturé automatiquement.",
+    line: "De 3 à 36 mois. Un loyer mensuel fixe, facturé chaque mois.",
   },
   chauffeur: {
     code: "VTC",

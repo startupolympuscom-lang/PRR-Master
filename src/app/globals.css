@@ -17,6 +17,12 @@
   --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Archivo Variable", "Inter Tight Variable", sans-serif;
   --font-arabic: "Noto Kufi Arabic Variable", sans-serif;
+  /* Public site: IBM Plex family, one voice for French, Arabic and figures */
+  --font-plex: "IBM Plex Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-plex-cond: "IBM Plex Sans Condensed", "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif;
+  --font-plex-ar: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-road: #1d4f91; /* Moroccan motorway sign blue */
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -263,6 +269,109 @@
   to {
     background-position-x: -56px;
   }
+}
+
+/*
+ * Public site voice — a Meknès rental counter, not a startup landing page:
+ * plain sentence-case headings, form-like mono labels, flat buttons, no glow or lift.
+ */
+.site {
+  font-family: var(--font-plex);
+  font-feature-settings: normal;
+  background: var(--color-paper);
+}
+.site .ar,
+.site [dir="rtl"] {
+  font-family: var(--font-plex-ar);
+}
+.site .display {
+  font-family: var(--font-plex-cond);
+  font-stretch: normal;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+}
+.site .display-soft {
+  font-family: var(--font-plex);
+  font-stretch: normal;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.site .eyebrow,
+.site .label {
+  font-family: var(--font-mono);
+  font-stretch: normal;
+  font-weight: 500;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.site .num {
+  font-variant-numeric: tabular-nums;
+}
+.site .btn {
+  font-family: var(--font-plex);
+  font-stretch: normal;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+  height: 2.9rem;
+  transition: background-color 0.15s, color 0.15s;
+}
+.site .btn-sm {
+  height: 2.25rem;
+  font-size: 0.85rem;
+}
+.site .btn-sun:hover:not(:disabled),
+.site .btn-ink:hover:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+.site .btn-ink:hover:not(:disabled) {
+  background: #2a2a2e;
+}
+.site .field > span:first-child {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+.site .tag {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.site .reveal {
+  animation: none;
+}
+/* Contract and invoice keep their own (print-tested) typography wherever they are shown */
+.site .doc {
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+}
+.site .doc .ar,
+.site .doc [dir="rtl"] {
+  font-family: var(--font-arabic);
+}
+.site .doc .display {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.92;
+}
+.site .doc .eyebrow {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+}
+/* Hairline-ruled tables, like a printed tariff sheet */
+.site .ruled > * + * {
+  border-top: 1px solid rgb(11 11 12 / 0.12);
 }
 
 /* Print: contract and invoice pages */

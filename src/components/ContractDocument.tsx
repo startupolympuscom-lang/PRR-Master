@@ -84,7 +84,7 @@ export function ContractDocument({ s, c }: { s: CompanySettings; c: ContractData
   const perUnit = c.quantity ? Math.round(c.total / c.quantity) : 0;
 
   return (
-    <div className="contract print-reset text-ink">
+    <div className="doc contract print-reset text-ink">
       {/* ─────────── RECTO ─────────── */}
       <section className="print-page mx-auto w-[210mm] min-h-[297mm] bg-white p-[9mm] shadow-[0_30px_80px_-30px_rgba(0,0,0,.35)]">
         <header className="grid grid-cols-[1fr_1.3fr_1fr] items-center gap-4">

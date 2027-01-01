@@ -135,28 +135,25 @@ export function Wizard({
     });
   }
 
-  if (!mounted) return <div className="mx-auto min-h-[70vh] max-w-[1360px] px-6 md:px-10" />;
+  if (!mounted) return <div className="mx-auto min-h-[70vh] max-w-[1280px] px-6 md:px-10" />;
 
   return (
-    <div className="mx-auto max-w-[1360px] px-6 pb-28 md:px-10">
+    <div className="mx-auto max-w-[1280px] px-6 pb-28 md:px-10">
       {/* stepper */}
-      <ol className="-mt-px grid grid-cols-5 border-b border-ink/10">
+      <ol className="grid grid-cols-5 border-b border-ink/15">
         {STEPS.map((st, i) => {
-          const Icon = st.icon;
           const done = i < step;
           return (
             <li key={st.label}>
               <button
                 disabled={i > step}
                 onClick={() => setStep(i)}
-                className={cx("flex w-full items-center gap-3 py-5 text-left transition", i === step ? "text-ink" : done ? "text-ink/60 hover:text-ink" : "text-ink/25")}
+                className={cx("flex w-full items-center gap-2 py-4 text-left", i === step ? "font-semibold text-ink" : done ? "text-ink/60 hover:text-ink" : "text-ink/30")}
               >
-                <span className={cx("flex h-9 w-9 shrink-0 items-center justify-center", i === step ? "bg-sun" : done ? "bg-ink text-sun" : "ring-1 ring-ink/15")}>
-                  {done ? <Check size={16} /> : <Icon size={16} />}
-                </span>
-                <span className="eyebrow hidden md:block">{st.label}</span>
+                <span className={cx("num font-mono text-sm", done && "text-ok")}>{done ? <Check size={15} /> : `${i + 1}.`}</span>
+                <span className="hidden text-[15px] md:block">{st.label}</span>
               </button>
-              <div className={cx("h-[3px] transition-all duration-500", i <= step ? "bg-sun" : "bg-transparent")} />
+              <div className={cx("-mb-px h-[2px]", i === step ? "bg-ink" : "bg-transparent")} />
             </li>
           );
         })}
@@ -166,28 +163,33 @@ export function Wizard({
         <div className="min-w-0">
           {step === 0 && (
             <Step title="Quelle formule ?" sub="Choisissez le type de location. Vous pourrez revenir en arrière à tout moment.">
-              <div className="grid gap-4 md:grid-cols-3">
-                {(Object.keys(FORMULAS) as Formula[]).map((f, i) => (
+              <div role="radiogroup" className="border-t border-ink/15">
+                {(Object.keys(FORMULAS) as Formula[]).map((f) => (
                   <button
                     key={f}
+                    role="radio"
+                    aria-checked={formula === f}
                     onClick={() => {
                       setFormula(f);
                       setCarId(null);
                     }}
                     className={cx(
-                      "group relative flex min-h-64 flex-col p-7 text-left transition duration-300",
-                      formula === f ? "bg-ink text-paper" : "bg-bone ring-1 ring-ink/10 hover:ring-ink/40",
+                      "flex w-full items-start gap-4 border-b border-ink/15 px-4 py-5 text-left",
+                      formula === f ? "bg-white" : "hover:bg-white/60",
                     )}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className={cx("display text-5xl", formula === f ? "text-sun" : "text-ink/10")}>0{i + 1}</span>
-                      <span className={cx("flex h-7 w-7 items-center justify-center", formula === f ? "bg-sun text-ink" : "ring-1 ring-ink/20")}>
-                        {formula === f && <Check size={15} />}
+                    <span className={cx("mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ring-1", formula === f ? "ring-ink" : "ring-ink/30")}>
+                      {formula === f && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
+                    </span>
+                    <span className="flex-1">
+                      <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+                        <span className="text-lg font-semibold">{FORMULAS[f].title}</span>
+                        <span dir="rtl" className="text-sm text-ink/45">
+                          {FORMULA_AR[f]}
+                        </span>
                       </span>
-                    </div>
-                    <span className="eyebrow mt-auto pt-10 opacity-60">{FORMULAS[f].code}</span>
-                    <span className="display-soft mt-2 text-xl">{FORMULAS[f].title}</span>
-                    <span className={cx("mt-2 text-sm", formula === f ? "text-paper/60" : "text-ink/55")}>{FORMULAS[f].line}</span>
+                      <span className="mt-1 block text-ink/60">{FORMULAS[f].line}</span>
+                    </span>
                   </button>
                 ))}
               </div>
@@ -430,39 +432,39 @@ export function Wizard({
         </div>
 
         {/* summary */}
-        <aside className="lg:sticky lg:top-28 lg:self-start">
-          <div className="bg-ink text-paper">
+        <aside className="lg:sticky lg:top-32 lg:self-start">
+          <div className="border-t-2 border-ink bg-white ring-1 ring-ink/15">
             <div className="px-6 pt-6">
-              <p className="eyebrow text-sun">Récapitulatif</p>
+              <p className="label text-ink/50">Récapitulatif</p>
               <p className="display-soft mt-3 text-lg">{FORMULAS[formula].title}</p>
             </div>
             {car ? (
               <>
                 <div className="aspect-[2/1]">
-                  <CarVisual photoId={car.photo_id} body={car.body} alt="" tone="dark" />
+                  <CarVisual photoId={car.photo_id} body={car.body} alt="" tone="light" />
                 </div>
                 <p className="px-6 font-semibold">
                   {car.brand} {car.model}
                 </p>
               </>
             ) : (
-              <p className="px-6 py-8 text-sm text-paper/40">Aucun véhicule sélectionné</p>
+              <p className="px-6 py-8 text-sm text-ink/45">Aucun véhicule sélectionné</p>
             )}
-            <dl className="mt-5 space-y-3 border-t border-white/8 px-6 py-5 text-sm">
+            <dl className="mt-5 space-y-3 border-t border-ink/12 px-6 py-5 text-sm">
               <SumRow k="Départ" v={step >= 1 || initial.start ? date(startISO, true) : "—"} />
               <SumRow k={formula === "lld" ? "Fin" : "Retour"} v={step >= 1 || initial.start ? date(endISO, true) : "—"} />
               <SumRow k="Livraison" v={pickup} />
               {q?.ok && <SumRow k="Tarif" v={q.breakdown} />}
               {q?.ok && q.deposit > 0 && <SumRow k="Caution" v={`${num(q.deposit)} MAD`} />}
             </dl>
-            <div className="flex items-end justify-between border-t border-white/8 px-6 py-5">
-              <span className="text-sm text-paper/50">{formula === "lld" ? "Total du contrat" : "Total TTC"}</span>
+            <div className="flex items-end justify-between border-t border-ink/12 px-6 py-5">
+              <span className="text-sm text-ink/55">{formula === "lld" ? "Total du contrat" : "Total TTC"}</span>
               <span className="num">
-                <span className="display text-3xl text-sun">{q?.ok ? num(q.total) : "—"}</span> <span className="text-xs text-paper/50">MAD</span>
+                <span className="text-3xl font-semibold">{q?.ok ? num(q.total) : "—"}</span> <span className="text-xs text-ink/55">MAD</span>
               </span>
             </div>
             {formula === "lld" && q?.ok && (
-              <p className="border-t border-white/8 px-6 py-4 text-xs text-paper/50">
+              <p className="border-t border-ink/12 px-6 py-4 text-xs text-ink/55">
                 Soit {num(q.perUnit)} MAD / mois pendant {q.quantity} mois. Une facture est émise automatiquement chaque mois.
               </p>
             )}
@@ -473,10 +475,12 @@ export function Wizard({
   );
 }
 
+const FORMULA_AR: Record<Formula, string> = { lcd: "كراء قصير المدة", lld: "كراء طويل المدة", chauffeur: "كراء مع سائق" };
+
 function SumRow({ k, v }: { k: string; v: string }) {
   return (
     <div className="flex justify-between gap-4">
-      <dt className="text-paper/45">{k}</dt>
+      <dt className="text-ink/50">{k}</dt>
       <dd className="text-right">{v}</dd>
     </div>
   );

@@ -196,4 +196,6 @@ export interface CompanySettings {
   emails_enabled: boolean;
   hero_photo_id: string;
   hero_video_url: string;
+  /** Opening hours, one line each, shown in the header and footer. */
+  hours: string;
 }

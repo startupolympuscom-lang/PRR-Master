@@ -20,44 +20,40 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<Re
 
   return (
     <>
-      <section className="bg-ink pt-36 pb-16 text-paper">
-        <div className="mx-auto max-w-[1360px] px-6 md:px-10">
-          <p className="eyebrow text-sun">La flotte</p>
-          <h1 className="display mt-6 text-5xl md:text-8xl">
-            {cars.length} voitures<span className="text-sun">.</span>
+      <section className="border-b border-ink/12">
+        <div className="mx-auto max-w-[1280px] px-6 pt-10 pb-8 md:px-10 md:pt-14">
+          <p className="label text-ink/55">
+            {eligible.length} voitures · {FORMULAS[formula].title.toLowerCase()}
+          </p>
+          <h1 className="display mt-4 flex flex-wrap items-baseline gap-x-5 text-[2.6rem] md:text-[3.6rem]">
+            Nos voitures
+            <span dir="rtl" className="text-[1.6rem] font-medium text-ink/40 md:text-[2rem]">
+              سياراتنا
+            </span>
           </h1>
-          <div className="mt-12 flex flex-wrap gap-2">
+          <div role="tablist" className="mt-8 flex gap-6 overflow-x-auto border-b border-ink/15">
             {(Object.keys(FORMULAS) as Formula[]).map((f) => (
               <Link
                 key={f}
                 href={`/flotte?formule=${f}`}
-                className={cx("btn btn-sm", formula === f ? "btn-sun" : "text-paper/70 ring-1 ring-white/15 hover:text-paper")}
+                className={cx(
+                  "-mb-px shrink-0 border-b-2 pb-3 text-[15px]",
+                  formula === f ? "border-ink font-semibold" : "border-transparent text-ink/55 hover:text-ink",
+                )}
               >
                 {FORMULAS[f].title}
               </Link>
             ))}
           </div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+            <Filter label="Catégorie" options={["", ...cats]} current={cat} href={(v) => href({ categorie: v })} />
+            <Filter label="Boîte" options={["", "Manuelle", "Automatique"]} current={boite} href={(v) => href({ boite: v })} />
+          </div>
         </div>
       </section>
-      <div className="sticky top-20 z-30 border-b border-ink/10 bg-paper/90 backdrop-blur">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-2 px-6 py-4 md:px-10">
-          <span className="eyebrow mr-2 text-mute">Catégorie</span>
-          {["", ...cats].map((c) => (
-            <Link key={c || "all"} href={href({ categorie: c })} className={cx("tag ring-1 ring-ink/15", cat === c ? "bg-ink text-sun" : "hover:bg-ink/5")}>
-              {c || "Toutes"}
-            </Link>
-          ))}
-          <span className="eyebrow mr-2 ml-6 text-mute">Boîte</span>
-          {["", "Manuelle", "Automatique"].map((b) => (
-            <Link key={b || "all"} href={href({ boite: b })} className={cx("tag ring-1 ring-ink/15", boite === b ? "bg-ink text-sun" : "hover:bg-ink/5")}>
-              {b || "Toutes"}
-            </Link>
-          ))}
-        </div>
-      </div>
-      <section className="mx-auto max-w-[1360px] px-6 py-16 md:px-10">
+      <section className="mx-auto max-w-[1280px] px-6 py-12 md:px-10">
         {cars.length ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
             {cars.map((c) => (
               <CarCard key={c.id} car={c} formula={formula} chauffeurFee={s.chauffeur_day_fee} />
             ))}
@@ -67,5 +63,22 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<Re
         )}
       </section>
     </>
+  );
+}
+
+function Filter({ label, options, current, href }: { label: string; options: string[]; current: string; href: (v: string) => string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="label mr-1 text-ink/50">{label}</span>
+      {options.map((o) => (
+        <Link
+          key={o || "all"}
+          href={href(o)}
+          className={cx("px-2.5 py-1 ring-1", current === o ? "bg-ink text-paper ring-ink" : "ring-ink/20 hover:bg-ink/5")}
+        >
+          {o || "Toutes"}
+        </Link>
+      ))}
+    </div>
   );
 }
