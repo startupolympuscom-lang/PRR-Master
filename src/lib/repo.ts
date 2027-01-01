@@ -267,19 +267,32 @@ export async function getInvoice(id: string) {
   return r ? { ...r, ...invoiceTotals(r) } : null;
 }
 
-export async function createInvoice(inv: Omit<Invoice, "id" | "number" | "created_at" | "status" | "paid_at"> & { status?: Invoice["status"] }) {
+export async function createInvoice(inv: Omit<Invoice, "id" | "number" | "token" | "created_at" | "status" | "paid_at"> & { status?: Invoice["status"] }) {
   const s = await getSettings();
   const id = uid("iv_");
   for (let attempt = 0; attempt < 5; attempt++) {
     const number = await nextNumber("invoices", "number", s.invoice_prefix || "FAC");
     try {
-      await insert("invoices", { status: "unpaid", paid_at: null, ...inv, id, number, created_at: now() });
+      await insert("invoices", { status: "unpaid", paid_at: null, ...inv, id, number, token: uid("t") + uid(), created_at: now() });
       return id;
     } catch (e) {
       if (attempt === 4) throw e;
     }
   }
   throw new Error("unreachable");
+}
+
+/** Invoices created before links existed have no token yet: give them one on demand. */
+export async function invoiceToken(inv: { id: string; token?: string }) {
+  if (inv.token) return inv.token;
+  const token = uid("t") + uid();
+  await update("invoices", inv.id, { token });
+  return token;
+}
+
+export async function getInvoiceByNumber(number: string) {
+  const r = await one<Invoice>(`SELECT * FROM invoices WHERE number = $1`, [number]);
+  return r ? { ...r, ...invoiceTotals(r) } : null;
 }
 
 export async function updateInvoice(id: string, patch: Partial<Invoice>) {
@@ -409,13 +422,16 @@ export async function recordLLDPayment(bookingId: string, amount: number, date: 
   const invoices = await listInvoices(`WHERE i.booking_id = $1 AND i.kind = 'lld' AND i.status = 'unpaid'`, [bookingId]);
   invoices.sort((a, b) => a.due_date.localeCompare(b.due_date));
   let left = amount;
+  const paidIds: string[] = [];
   for (const inv of invoices) {
     if (left + 0.01 < inv.ttc) break;
     await updateInvoice(inv.id, { status: "paid", paid_at: date });
+    paidIds.push(inv.id);
     await addPayment({ booking_id: bookingId, invoice_id: inv.id, date, amount: Math.round(inv.ttc * 100) / 100, method, note: note || `Échéance ${inv.number}` });
     left -= inv.ttc;
   }
   if (left > 0.01) await addPayment({ booking_id: bookingId, invoice_id: null, date, amount: Math.round(left * 100) / 100, method, note: note || "Acompte (non affecté)" });
+  return paidIds;
 }
 
 /* ───────────── analytics ───────────── */

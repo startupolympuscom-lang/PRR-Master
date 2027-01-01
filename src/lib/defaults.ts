@@ -29,6 +29,12 @@ export const DEFAULT_SETTINGS: CompanySettings = {
   fuel_level_price: 150,
   late_hour_price: 100,
   chauffeur_day_fee: 450,
+  whatsapp: "212661424198",
+  email_from: "Prestige Rent Road <onboarding@resend.dev>",
+  notify_email: "",
+  emails_enabled: true,
+  hero_photo_id: "",
+  hero_video_url: "",
 };
 
 export const FORMULAS = {

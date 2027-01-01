@@ -1,6 +1,7 @@
 // Demo fleet. Edit everything from /admin/parc — this only runs on an empty database.
 const base = {
   photo_id: null,
+  gallery: [],
   description: "",
   is_public: true,
   allow_lcd: true,

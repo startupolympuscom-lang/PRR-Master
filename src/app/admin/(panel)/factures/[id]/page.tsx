@@ -1,16 +1,27 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, Trash2, Undo2 } from "lucide-react";
+import { ArrowLeft, Check, Mail, Trash2, Undo2 } from "lucide-react";
 import { InvoiceDocument } from "@/components/InvoiceDocument";
 import { PrintButton } from "@/components/PrintButton";
 import { ScaledDoc } from "@/components/ScaledDoc";
-import { getInvoice, getSettings } from "@/lib/repo";
-import { deleteInvoiceAction, setInvoicePaidAction } from "@/app/admin/actions";
+import { getClient, getInvoice, getSettings, invoiceToken } from "@/lib/repo";
+import { siteUrl } from "@/lib/mail";
+import { waLink } from "@/lib/whatsapp";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { mad } from "@/lib/format";
+import { deleteInvoiceAction, emailInvoiceAction, setInvoicePaidAction } from "@/app/admin/actions";
+import { EmailLogPanel } from "@/app/admin/EmailLogPanel";
+import { emailLogFor, mailConfigured } from "@/lib/mail";
 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [inv, s] = await Promise.all([getInvoice(id), getSettings()]);
+  const [inv, s, emails] = await Promise.all([getInvoice(id), getSettings(), emailLogFor({ invoiceId: id })]);
   if (!inv) notFound();
+  const [token, base, client] = await Promise.all([invoiceToken(inv), siteUrl(), inv.client_id ? getClient(inv.client_id) : null]);
+  const link = `${base}/facture/${inv.number}?t=${token}`;
+  const wa = client?.phone
+    ? waLink(client.phone, `Bonjour ${client.first_name}, voici votre facture ${inv.number} (${mad(inv.ttc, { decimals: true })}) : ${link}`)
+    : null;
   return (
     <div className="print-reset space-y-6">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
@@ -28,6 +39,16 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
               <button className="btn btn-ink btn-sm"><Check size={14} /> Marquer payée</button>
             )}
           </form>
+          {inv.client_id && (
+            <form action={emailInvoiceAction.bind(null, inv.id)}>
+              <button className="btn btn-ghost btn-sm"><Mail size={14} /> <span>Envoyer au client</span></button>
+            </form>
+          )}
+          {wa && (
+            <a href={wa} target="_blank" rel="noreferrer" className="btn btn-sm bg-[#25D366] text-ink hover:bg-[#1fbe5a]">
+              <WhatsAppIcon size={14} /> WhatsApp
+            </a>
+          )}
           <PrintButton label="Imprimer / PDF" />
         </div>
       </div>
@@ -43,6 +64,13 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           Astuce : complétez l&apos;ICE, le RC, l&apos;IF et le RIB dans <Link href="/admin/factures/parametres" className="font-semibold text-ink underline">Paramètres société</Link> pour des factures conformes.
         </p>
       )}
+      <div className="no-print max-w-xl space-y-2">
+        <p className="eyebrow text-mute">Lien client (lecture seule)</p>
+        <input readOnly value={link} className="input h-10 w-full font-mono text-xs" />
+      </div>
+      <div className="no-print max-w-xl">
+        <EmailLogPanel rows={emails} configured={mailConfigured()} />
+      </div>
       <form action={deleteInvoiceAction.bind(null, inv.id)} className="no-print">
         <button className="flex items-center gap-2 text-sm text-bad hover:underline"><Trash2 size={14} /> Supprimer la facture</button>
       </form>

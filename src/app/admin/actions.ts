@@ -20,6 +20,7 @@ import {
   getSettings,
   invoiceFromBooking,
   patchBooking,
+  getInvoice,
   recordLLDPayment,
   saveCar,
   saveClient,
@@ -32,6 +33,29 @@ import {
 import { addMonths, quote } from "@/lib/pricing";
 import type { BookingStatus, Car, CompanySettings, Damage, Driver, Formula, InspectionPhase, InvoiceLine, PaymentMethod } from "@/lib/types";
 import { DEFAULT_SETTINGS } from "@/lib/defaults";
+import { after } from "next/server";
+import { sendMail, siteUrl } from "@/lib/mail";
+import { renderEmail } from "@/lib/email-layout";
+import { notifyBookingConfirmed, notifyInvoice } from "@/lib/notify";
+
+/** Run a notification after the response; failures are logged, never shown to the admin as errors. */
+async function later(task: (base: string) => Promise<unknown>) {
+  const base = await siteUrl();
+  after(() => task(base).catch((e) => console.error("[notify]", e)));
+}
+
+/** Receipts only for payments received recently: back-filling old LLD payments must not e-mail the client. */
+function isRecent(dateISO: string) {
+  return Date.now() - new Date(dateISO).getTime() < 7 * 86400000;
+}
+
+/** One receipt per settled instalment, but never a flood: a large lump sum settles many months at once. */
+async function receiptsFor(invoiceIds: string[]) {
+  if (!invoiceIds.length || invoiceIds.length > 3) return;
+  await later(async (base) => {
+    for (const i of invoiceIds) await notifyInvoice(i, base, "invoice_paid");
+  });
+}
 
 async function guard() {
   const c = await cookies();
@@ -64,6 +88,7 @@ export async function setBookingStatus(id: string, status: BookingStatus) {
   await guard();
   await patchBooking(id, { status });
   if (status === "confirmed" || status === "active") await ensureLLDSchedule(id);
+  if (status === "confirmed") await later((base) => notifyBookingConfirmed(id, base));
   revalidatePath("/admin", "layout");
 }
 
@@ -78,7 +103,8 @@ export async function recordPayment(bookingId: string, form: FormData) {
   const note = str(form, "note");
   if (b.formula === "lld") {
     await ensureLLDSchedule(bookingId);
-    await recordLLDPayment(bookingId, amount, date, method, note);
+    const paidIds = await recordLLDPayment(bookingId, amount, date, method, note);
+    if (isRecent(date)) await receiptsFor(paidIds);
   } else {
     await addPayment({ booking_id: bookingId, invoice_id: null, date, amount, method, note });
   }
@@ -91,7 +117,7 @@ export async function markFullyPaid(bookingId: string) {
   if (!b) return;
   const left = Number(b.total) - Number(b.paid);
   if (left > 0) {
-    if (b.formula === "lld") await recordLLDPayment(bookingId, left, new Date().toISOString().slice(0, 10), b.payment_method, "Solde");
+    if (b.formula === "lld") await receiptsFor(await recordLLDPayment(bookingId, left, new Date().toISOString().slice(0, 10), b.payment_method, "Solde"));
     else await addPayment({ booking_id: bookingId, invoice_id: null, date: new Date().toISOString().slice(0, 10), amount: left, method: b.payment_method, note: "Solde" });
   }
   revalidatePath("/admin", "layout");
@@ -197,6 +223,15 @@ export async function saveInspectionAction(input: {
 
 /* ───── fleet ───── */
 
+function parseIds(raw: string): string[] {
+  try {
+    const v = JSON.parse(raw || "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string" && /^ph_[a-z0-9]+$/.test(x)).slice(0, 24) : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function saveCarAction(form: FormData) {
   await guard();
   const id = str(form, "id") || undefined;
@@ -216,6 +251,7 @@ export async function saveCarAction(form: FormData) {
     color: str(form, "color"),
     plate: str(form, "plate"),
     photo_id: photo || null,
+    gallery: parseIds(str(form, "gallery")),
     description: str(form, "description"),
     is_public: bool(form, "is_public"),
     allow_lcd: bool(form, "allow_lcd"),
@@ -325,7 +361,18 @@ export async function createManualInvoice(form: FormData) {
 export async function setInvoicePaidAction(id: string, paid: boolean, method = "") {
   await guard();
   await setInvoicePaid(id, paid, { method });
+  if (paid) await later((base) => notifyInvoice(id, base, "invoice_paid"));
   revalidatePath("/admin", "layout");
+}
+
+/** Manual "send to client" from the invoice page: always sends a fresh copy. */
+export async function emailInvoiceAction(id: string) {
+  await guard();
+  const inv = await getInvoice(id);
+  if (!inv) return;
+  const base = await siteUrl();
+  await notifyInvoice(id, base, inv.status === "paid" ? "invoice_paid" : "invoice_due", { force: true });
+  revalidatePath(`/admin/factures/${id}`);
 }
 
 export async function deleteInvoiceAction(id: string) {
@@ -343,11 +390,32 @@ export async function saveSettingsAction(form: FormData) {
   const next = { ...current } as Record<string, unknown>;
   for (const k of Object.keys(DEFAULT_SETTINGS) as (keyof CompanySettings)[]) {
     if (!form.has(k)) continue;
-    next[k] = typeof DEFAULT_SETTINGS[k] === "number" ? n(form, k) : str(form, k);
+    const kind = typeof DEFAULT_SETTINGS[k];
+    // Checkboxes are paired with a hidden "0" input so an unchecked box is still submitted.
+    next[k] = kind === "number" ? n(form, k) : kind === "boolean" ? form.getAll(k).includes("1") : str(form, k);
   }
   await saveSettings(next as unknown as CompanySettings);
   revalidatePath("/", "layout");
   redirect(str(form, "_scope") === "invoices" ? "/admin/factures/parametres?ok=1" : "/admin/parametres?ok=1");
+}
+
+export async function sendTestEmailAction() {
+  await guard();
+  const s = await getSettings();
+  const to = s.notify_email || s.email;
+  const base = await siteUrl();
+  const { html, text } = renderEmail(s, base, {
+    eyebrow: "Test",
+    title: "Les e-mails fonctionnent",
+    intro: "Si vous lisez ce message, l'envoi automatique est correctement configuré. Voici à quoi ressemblent les e-mails reçus par vos clients.",
+    rows: [
+      ["Expéditeur", s.email_from],
+      ["Destinataire", to],
+    ],
+    cta: { label: "Ouvrir le site", href: base },
+  });
+  const r = await sendMail({ key: `test:${Date.now()}`, kind: "test", to, subject: "Test — e-mails Prestige Rent Road", html, text, from: s.email_from });
+  redirect(`/admin/parametres?mail=${r}#emails`);
 }
 
 export async function addClientLogoAction(name: string, dataUrl: string) {

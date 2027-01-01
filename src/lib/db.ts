@@ -59,6 +59,13 @@ const SCHEMA = [
     id text PRIMARY KEY, booking_id text, invoice_id text, date text NOT NULL, amount double precision NOT NULL,
     method text NOT NULL DEFAULT '', note text NOT NULL DEFAULT '', created_at text NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS client_logos (id text PRIMARY KEY, name text NOT NULL, photo_id text NOT NULL, position int NOT NULL DEFAULT 0, created_at text NOT NULL)`,
+  // Additive migrations for databases created by earlier versions.
+  `ALTER TABLE cars ADD COLUMN IF NOT EXISTS gallery jsonb NOT NULL DEFAULT '[]'::jsonb`,
+  `ALTER TABLE invoices ADD COLUMN IF NOT EXISTS token text NOT NULL DEFAULT ''`,
+  `CREATE TABLE IF NOT EXISTS email_log (
+    id text PRIMARY KEY, key text UNIQUE NOT NULL, kind text NOT NULL, recipient text NOT NULL DEFAULT '',
+    subject text NOT NULL DEFAULT '', status text NOT NULL DEFAULT 'sent', error text NOT NULL DEFAULT '',
+    booking_id text, invoice_id text, created_at text NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS bookings_car_idx ON bookings(car_id)`,
   `CREATE INDEX IF NOT EXISTS bookings_client_idx ON bookings(client_id)`,
   `CREATE INDEX IF NOT EXISTS invoices_booking_idx ON invoices(booking_id)`,

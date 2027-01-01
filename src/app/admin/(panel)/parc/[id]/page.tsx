@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, Minus, Plus, Trash2 } from "lucide-react";
 import { CarArt } from "@/components/CarArt";
+import { GalleryField } from "@/components/GalleryField";
 import { PhotoField } from "@/components/PhotoField";
 import { carRevenue, getCar, listBookings } from "@/lib/repo";
 import { carFinance } from "@/lib/finance";
@@ -13,7 +14,7 @@ import { Panel, Progress, StatusBadge } from "@/app/admin/ui";
 
 const BLANK: Car = {
   id: "", brand: "", model: "", year: new Date().getFullYear(), category: "Citadine", body: "sedan", transmission: "Manuelle", fuel: "Diesel",
-  seats: 5, doors: 5, luggage: 2, color: "", plate: "", photo_id: null, description: "", is_public: true, allow_lcd: true, allow_lld: true,
+  seats: 5, doors: 5, luggage: 2, color: "", plate: "", photo_id: null, gallery: [], description: "", is_public: true, allow_lcd: true, allow_lld: true,
   allow_chauffeur: false, ownership: "own", partner_name: "", price_day: 0, price_week: 0, price_month: 0, price_chauffeur_day: 0, deposit: 5000,
   purchase_price: 0, down_payment: 0, installment_amount: 0, installments_total: 0, installments_paid: 0, insurance_company: "", insurance_due: "",
   insurance_cost: 0, mileage: 0, status: "available", created_at: "",
@@ -116,7 +117,13 @@ export default async function CarEdit({ params, searchParams }: { params: Promis
         <div className="space-y-6">
           <Panel title="Photo (site public)">
             <PhotoField name="photo_id" initial={car.photo_id} fallback={<div className="flex h-full items-center justify-center p-8"><CarArt body={car.body} className="w-full max-w-sm" /></div>} />
-            <p className="mt-2 text-xs text-mute">Sans photo, une illustration de la silhouette est affichée.</p>
+            <p className="mt-2 text-xs text-mute">
+              Photo principale : voiture de trois-quarts avant, fond neutre. Sans photo, une illustration de la silhouette est affichée.
+            </p>
+          </Panel>
+          <Panel title="Galerie (page du véhicule)">
+            <GalleryField name="gallery" initial={car.gallery ?? []} />
+            <p className="mt-2 text-xs text-mute">Intérieur, coffre, tableau de bord, arrière… Survolez une photo pour changer l&apos;ordre.</p>
           </Panel>
           <Panel title="Visibilité & formules">
             <div className="space-y-3">

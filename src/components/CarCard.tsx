@@ -21,7 +21,7 @@ export function CarCard({ car, formula = "lcd", chauffeurFee, href }: { car: Car
   const p = fromPrice(car, formula, chauffeurFee);
   return (
     <Link
-      href={href ?? `/reserver?formule=${formula}&vehicule=${car.id}`}
+      href={href ?? `/flotte/${car.id}`}
       className="group relative flex flex-col bg-bone ring-1 ring-ink/8 transition duration-500 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(11,11,12,.35)]"
     >
       <div className="flex items-start justify-between px-6 pt-6">

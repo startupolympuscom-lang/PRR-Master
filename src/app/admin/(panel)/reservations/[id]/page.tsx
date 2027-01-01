@@ -9,18 +9,30 @@ import { DamageSheet } from "@/components/DamageDiagram";
 import type { Inspection } from "@/lib/types";
 import { invoiceFromBookingAction, markFullyPaid, recordPayment, removePayment, saveBookingNotes, setBookingStatus, setInvoicePaidAction } from "../../../actions";
 import { PageHead, Panel, PayBadge, Progress, StatusBadge } from "../../../ui";
+import { EmailLogPanel } from "../../../EmailLogPanel";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { emailLogFor, mailConfigured, siteUrl } from "@/lib/mail";
+import { waLink } from "@/lib/whatsapp";
 
 export default async function BookingDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const b = await getBooking(id);
   if (!b) notFound();
-  const [client, payments, checkout, checkin, invoices] = await Promise.all([
+  const [client, payments, checkout, checkin, invoices, emails, base] = await Promise.all([
     getClient(b.client_id),
     listPayments(b.id),
     getInspection(b.id, "checkout"),
     getInspection(b.id, "checkin"),
     listInvoices(`WHERE i.booking_id = $1`, [b.id]),
+    emailLogFor({ bookingId: b.id }),
+    siteUrl(),
   ]);
+  const waClient = b.phone
+    ? waLink(
+        b.phone,
+        `Bonjour ${b.first_name}, ici Prestige Rent Road. Votre réservation ${b.ref} (${b.car_brand} ${b.car_model}, ${date(b.start_at, true)}). Votre contrat : ${base}/contrat/${b.ref}?t=${b.token}`,
+      )
+    : null;
   const paid = Number(b.paid);
   const total = Number(b.total);
   const meta = (() => {
@@ -47,6 +59,11 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
         <Link href={`/contrat/${b.ref}`} className="btn btn-ghost btn-sm" target="_blank">
           <Printer size={14} /> <span>Contrat</span>
         </Link>
+        {waClient && (
+          <a href={waClient} target="_blank" rel="noreferrer" className="btn btn-sm bg-[#25D366] text-ink hover:bg-[#1fbe5a]">
+            <WhatsAppIcon size={14} /> WhatsApp client
+          </a>
+        )}
         {b.status === "pending" && (
           <>
             <form action={setBookingStatus.bind(null, b.id, "confirmed")}>
@@ -259,6 +276,7 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
         <InspectionPanel title="État des lieux — départ" i={checkout} href={`/admin/reservations/${b.id}/etat-des-lieux/depart`} />
         <InspectionPanel title="État des lieux — retour" i={checkin} href={b.status === "active" || checkin ? `/admin/reservations/${b.id}/etat-des-lieux/retour` : null} previous={checkout?.damages} />
       </div>
+      <EmailLogPanel rows={emails} configured={mailConfigured()} />
     </div>
   );
 }

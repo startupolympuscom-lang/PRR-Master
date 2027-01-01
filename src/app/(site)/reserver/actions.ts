@@ -1,6 +1,9 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
+import { siteUrl } from "@/lib/mail";
+import { notifyBookingCreated } from "@/lib/notify";
 import { busyCarIds, createBooking, getCar, getSettings, upsertClient } from "@/lib/repo";
 import { addMonths, quote } from "@/lib/pricing";
 import type { Driver, Formula, PaymentMethod } from "@/lib/types";
@@ -62,7 +65,7 @@ export async function submitBooking(input: BookingInput): Promise<{ ok: true; re
       at: new Date().toISOString(),
     });
 
-    const { ref, token } = await createBooking({
+    const { id, ref, token } = await createBooking({
       formula: input.formula,
       car_id: car.id,
       client_id: clientId,
@@ -86,6 +89,9 @@ export async function submitBooking(input: BookingInput): Promise<{ ok: true; re
       return_condition: "",
       notes: input.notes.slice(0, 1000),
     });
+    // E-mails go out after the response, so the customer never waits on the mail provider.
+    const base = await siteUrl();
+    after(() => notifyBookingCreated(id, base).catch((e) => console.error("[notify] booking", e)));
     return { ok: true, ref, token };
   } catch (e) {
     console.error(e);

@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import { saveSettingsAction } from "@/app/admin/actions";
 import type { CompanySettings } from "@/lib/types";
 import { Panel } from "@/app/admin/ui";
+import { PhotoField } from "@/components/PhotoField";
 
 type Field = [keyof CompanySettings, string, string?];
 
@@ -33,6 +34,11 @@ const INVOICE: Field[] = [
   ["vat_rate", "TVA (%)"],
   ["payment_terms_days", "Délai de paiement (jours)"],
 ];
+const CONTACT: Field[] = [
+  ["whatsapp", "Numéro WhatsApp", "212661424198 ou 06 61 42 41 98"],
+  ["notify_email", "Alertes nouvelles réservations → e-mail", "vide = e-mail de la société"],
+  ["email_from", "Expéditeur des e-mails", "Prestige Rent Road <reservations@votre-domaine.ma>"],
+];
 const RULES: Field[] = [
   ["default_deposit", "Caution par défaut (MAD)"],
   ["km_per_day", "Kilométrage inclus / jour"],
@@ -55,7 +61,17 @@ function Fields({ s, fields }: { s: CompanySettings; fields: Field[] }) {
   );
 }
 
-export function SettingsForm({ s, ok, scope }: { s: CompanySettings; ok?: boolean; scope: "invoices" | "all" }) {
+export function SettingsForm({
+  s,
+  ok,
+  scope,
+  mailReady = false,
+}: {
+  s: CompanySettings;
+  ok?: boolean;
+  scope: "invoices" | "all";
+  mailReady?: boolean;
+}) {
   return (
     <form action={saveSettingsAction} className="space-y-6">
       {ok && (
@@ -80,6 +96,41 @@ export function SettingsForm({ s, ok, scope }: { s: CompanySettings; ok?: boolea
             <textarea name="invoice_footer" defaultValue={s.invoice_footer} className="input min-h-16" />
           </label>
         </Panel>
+        {scope === "all" && (
+          <Panel title="WhatsApp & e-mails automatiques">
+            <Fields s={s} fields={CONTACT} />
+            <label className="mt-4 flex items-center gap-2.5 text-sm">
+              <input type="hidden" name="emails_enabled" value="0" />
+              <input type="checkbox" name="emails_enabled" value="1" defaultChecked={s.emails_enabled} className="h-4 w-4 accent-ink" />
+              Envoyer les e-mails automatiques (confirmation, rappels J-1, factures)
+            </label>
+            <p className={`mt-3 text-xs ${mailReady ? "text-ok" : "text-bad"}`}>
+              {mailReady
+                ? "Service d'envoi Resend configuré."
+                : "Service d'envoi non configuré : ajoutez RESEND_API_KEY dans les variables d'environnement de l'hébergeur."}
+            </p>
+            <p className="mt-1 text-xs text-mute">
+              L&apos;expéditeur doit utiliser un domaine vérifié dans Resend. Avec l&apos;adresse de test onboarding@resend.dev, Resend
+              n&apos;envoie qu&apos;à l&apos;adresse du compte Resend.
+            </p>
+          </Panel>
+        )}
+        {scope === "all" && (
+          <Panel title="Accueil du site (photo ou vidéo)">
+            <PhotoField
+              name="hero_photo_id"
+              initial={s.hero_photo_id || null}
+              fallback={<div className="flex h-full items-center justify-center text-sm text-mute">Illustration par défaut</div>}
+            />
+            <label className="field mt-4">
+              <span>Vidéo d&apos;accueil (lien .mp4, optionnel)</span>
+              <input name="hero_video_url" defaultValue={s.hero_video_url} placeholder="https://…/prestige.mp4" className="input h-10" />
+            </label>
+            <p className="mt-2 text-xs text-mute">
+              Vidéo courte (10–20 s), sans son, 1920×1080, moins de 15 Mo. La photo sert d&apos;image d&apos;attente et de repli sur mobile.
+            </p>
+          </Panel>
+        )}
         {scope === "all" && (
           <Panel title="Règles du contrat (conditions générales)" className="xl:col-span-2">
             <Fields s={s} fields={RULES} />

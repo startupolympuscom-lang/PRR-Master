@@ -9,6 +9,8 @@ import { num } from "@/lib/format";
 import { chauffeurDayPrice } from "@/lib/pricing";
 import { getSettings, listCars } from "@/lib/repo";
 import { HeroBooking } from "./HeroBooking";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { agencyWaLink } from "@/lib/whatsapp";
 import { Faq } from "./Faq";
 
 export default async function Home() {
@@ -47,8 +49,14 @@ export default async function Home() {
               on vous livre la voiture — inspectée à 360°.
             </p>
             <div className="relative md:col-span-7">
-              <CarArt body="suv" tone="dark" className="relative z-10 w-full max-w-[640px] md:ml-auto" />
-              <div className="lane -mt-2 w-full opacity-70 [animation:drive_1.2s_linear_infinite]" style={{ backgroundSize: "56px 2px" }} />
+              {s.hero_video_url || s.hero_photo_id ? (
+                <HeroMedia video={s.hero_video_url} photo={s.hero_photo_id} />
+              ) : (
+                <>
+                  <CarArt body="suv" tone="dark" className="relative z-10 w-full max-w-[640px] md:ml-auto" />
+                  <div className="lane -mt-2 w-full opacity-70 [animation:drive_1.2s_linear_infinite]" style={{ backgroundSize: "56px 2px" }} />
+                </>
+              )}
             </div>
           </div>
           <div className="reveal relative z-10 mt-12 [animation-delay:240ms]">
@@ -219,7 +227,9 @@ export default async function Home() {
               <li className="flex gap-4"><Phone className="mt-0.5 shrink-0 text-sun" size={18} /> <a className="num hover:text-sun" href={`tel:${s.phone.replace(/\s/g, "")}`}>{s.phone}</a></li>
             </ul>
             <div className="mt-10 flex flex-wrap gap-3">
-              <a href={`https://wa.me/212${s.phone.replace(/\D/g, "").replace(/^0/, "")}`} className="btn btn-sun">WhatsApp</a>
+              <a href={agencyWaLink(s, "Bonjour Prestige Rent Road, je souhaite un renseignement.")} target="_blank" rel="noreferrer" className="btn bg-[#25D366] text-ink hover:bg-[#1fbe5a]">
+                <WhatsAppIcon size={16} /> WhatsApp
+              </a>
               <a href={`https://maps.google.com/?q=${encodeURIComponent(`${s.address} ${s.city}`)}`} target="_blank" rel="noreferrer" className="btn btn-ghost text-paper">
                 <span>Itinéraire</span>
               </a>
@@ -228,6 +238,32 @@ export default async function Home() {
         </aside>
       </section>
     </>
+  );
+}
+
+/** Agency's own photo or short muted loop; the photo doubles as poster and as the mobile fallback. */
+function HeroMedia({ video, photo }: { video: string; photo: string }) {
+  const poster = photo ? `/api/photos/${photo}` : undefined;
+  return (
+    <div className="relative z-10 ml-auto aspect-[16/10] w-full max-w-[720px] overflow-hidden bg-ink-2">
+      {video ? (
+        <video
+          src={video}
+          poster={poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          className="h-full w-full object-cover"
+          aria-label="Prestige Rent Road en vidéo"
+        />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={poster} alt="Voiture Prestige Rent Road" className="h-full w-full object-cover" />
+      )}
+      <span className="absolute bottom-0 left-0 h-1.5 w-1/3 bg-sun" />
+    </div>
   );
 }
 

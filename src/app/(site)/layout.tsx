@@ -3,6 +3,8 @@ import Image from "next/image";
 import { Logo } from "@/components/Logo";
 import { getSettings } from "@/lib/repo";
 import { SiteHeader } from "./SiteHeader";
+import { WhatsAppFloat } from "./WhatsAppFloat";
+import { agencyWaLink } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +14,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <>
       <SiteHeader phone={s.phone} />
       <main>{children}</main>
+      <WhatsAppFloat href={agencyWaLink(s, "Bonjour Prestige Rent Road, je souhaite louer une voiture.")} />
       <footer className="relative overflow-hidden bg-ink text-paper">
         <Image src="/brand/halftone-wave.png" alt="" width={1254} height={1254} className="pointer-events-none absolute -right-40 -bottom-56 w-[640px] opacity-[0.12]" />
         <div className="relative mx-auto max-w-[1360px] px-6 pt-20 pb-10 md:px-10">

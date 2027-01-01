@@ -19,6 +19,8 @@ export interface Car {
   color: string;
   plate: string;
   photo_id: string | null;
+  /** Extra public photos, in display order (the cover stays photo_id). */
+  gallery: string[];
   description: string;
   is_public: boolean;
   allow_lcd: boolean;
@@ -126,6 +128,8 @@ export interface InvoiceLine {
 export interface Invoice {
   id: string;
   number: string;
+  /** Secret for the customer's read-only invoice link. */
+  token: string;
   kind: "rental" | "lld" | "manual";
   booking_id: string | null;
   client_id: string | null;
@@ -183,4 +187,13 @@ export interface CompanySettings {
   fuel_level_price: number;
   late_hour_price: number;
   chauffeur_day_fee: number;
+  /** International format without +, e.g. 212661424198. Empty → derived from phone. */
+  whatsapp: string;
+  /** Sender for automatic emails, e.g. "Prestige Rent Road <reservations@prestigerentroad.ma>". */
+  email_from: string;
+  /** Inbox that receives new-booking alerts. Empty → email. */
+  notify_email: string;
+  emails_enabled: boolean;
+  hero_photo_id: string;
+  hero_video_url: string;
 }
